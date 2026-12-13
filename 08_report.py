@@ -2,7 +2,7 @@
 
 從 DB 取真實數字，產出單頁互動感儀表板 reports/final_report.html（+ 根目錄 index.html
 供 GitHub Pages 直接連結）。包含：KPI 帶、cohort 留存熱圖、獲取成長 sparkbar、
-營收集中度、SVG gains 曲線、客群表、品類驅動。細部互動圖見 outputs/*.html。
+營收集中度、SVG gains 曲線、客群表、品類比較。細部互動圖見 outputs/*.html。
 
 Run:  ./.venv/Scripts/python.exe 08_report.py
 """
@@ -283,39 +283,39 @@ def main() -> None:
     body = f"""
 <nav class="nav"><div class="wrap">
   <span class="brand">Olist · Customer Analytics</span>
-  <span class="links"><a href="#find">發現</a><a href="#cohort">留存</a><a href="#seg">客群</a><a href="#drv">複購驅動</a><a href="#mdl">模型</a></span>
+  <span class="links"><a href="#find">發現</a><a href="#cohort">留存</a><a href="#seg">客群</a><a href="#drv">品類比較</a><a href="#mdl">模型</a></span>
 </div></nav>
 <div class="wrap">
   <header class="masthead reveal">
     <div class="eyebrow">Customer Analytics Dossier · Olist E-commerce</div>
     <h1>回購的人，<br><em>買了什麼？</em></h1>
-    <p class="dek">97% 的客戶只來一次。本案用 SQL、RFM 與 cohort 留存分析，找出關鍵的 3%——並用假設檢定推翻了一個你以為理所當然的假設。</p>
+    <p class="dek">觀察期間，約 97% 的客戶只買過一次。哪些首購品類的客戶較常回購？首單是否準時送達、顧客給幾分，和後續複購有關嗎？</p>
     <div class="meta"><span><b>資料</b> Olist 2016–2018</span><span><b>客戶</b> {n:,} 位</span>
       <span><b>方法</b> SQL · RFM · Cohort · LogReg/XGBoost</span><span><b>作者</b> raymond.chen.das</span></div>
   </header>
 
   <section class="stats reveal" style="--rd:100ms">
     <div class="stat"><div class="num">97%</div><div class="cap">客戶只買一次<br>單次交易為主</div></div>
-    <div class="stat"><div class="num">{repeat*100:.1f}%</div><div class="cap">整體複購率<br>留存是難題</div></div>
-    <div class="stat"><div class="num">{champ_share*100:.0f}%</div><div class="cap">營收來自前 {champ_pct*100:.0f}%<br>高價值客戶</div></div>
+    <div class="stat"><div class="num">{repeat*100:.1f}%</div><div class="cap">全期複購率<br>全體已收貨客戶</div></div>
+    <div class="stat"><div class="num">{champ_share*100:.0f}%</div><div class="cap">營收來自高價值客群<br>占客戶 {champ_pct*100:.1f}%</div></div>
     <div class="stat"><div class="num">1.8×</div><div class="cap">高潛力名單<br>top-decile lift</div></div>
   </section>
 
   <section id="find" class="blk reveal">
     <div class="sec-head"><span class="sec-no">01</span><h2>三個主要發現</h2></div>
     <div class="finds">
-      <div class="find"><div class="fnum">FINDING 01</div><h3>九成七只來一次</h3>
-        <p>頻率維度幾乎無變異，傳統 RFM 實質退化為「近期 × 金額」。留存難，獲取品質才是主戰場。</p></div>
+      <div class="find"><div class="fnum">FINDING 01</div><h3>九成七只買一次</h3>
+        <p>多數客戶的購買次數相同，分群時，距上次購買的天數與消費金額更容易區分客戶。</p></div>
       <div class="find"><div class="fnum">FINDING 02</div><h3>16.5% 客戶 = 31% 營收</h3>
-        <p>高價值客群高度集中，典型 80/20。行銷資源應依客群分層投放，而非齊頭式。</p></div>
-      <div class="find"><div class="fnum">FINDING 03</div><h3>留存看「買什麼」</h3>
-        <p>複購由首單品類驅動（家用 vs 嗜好約 6×）。配送與評論影響的是<b>滿意度、不是留存</b>——假設檢定 p=0.16 / 0.25 不顯著。</p></div>
+        <p>高價值客群的營收占比高於人數占比。可先小規模測試分群行銷，再比較新增營收與成本。</p></div>
+      <div class="find"><div class="fnum">FINDING 03</div><h3>首購品類與複購率</h3>
+        <p>在首購客戶至少 400 人的品類中，180 天複購率介於 <b>{cat["mean"].min():.1%} 至 {cat["mean"].max():.1%}</b>，最高約為最低的 {cat["mean"].max()/cat["mean"].min():.0f} 倍。這項差異不能證明品類造成複購。</p></div>
     </div>
   </section>
 
   <section id="cohort" class="blk reveal">
-    <div class="sec-head"><span class="sec-no">02</span><h2>留存懸崖：一個獲取型、而非留存型的生意</h2></div>
-    <p class="lede">純 SQL cohort 分析。第 0 月（首購當月）必為 100%，<b>其後每一個月留存都崩跌到 1% 以下</b>——這就是為什麼留存不是這個生意的槓桿。</p>
+    <div class="sec-head"><span class="sec-no">02</span><h2>首購後六個月的回購情形</h2></div>
+    <p class="lede">依首購月份分組，計算每組客戶在後續各月再次購買的比例。第 1 至 6 個月中，圖上可觀察到的單月留存率均低於 1%。</p>
     <div class="split">
       <div>
         <div class="subcap">▸ 第 1–6 月留存率（%，自有色階，最亮僅 {maxret:.2f}%）</div>
@@ -324,7 +324,7 @@ def main() -> None:
       <div>
         <div class="subcap">▸ 每月新客 cohort 規模（獲取成長）</div>
         {sp}
-        <p class="lede" style="font-size:.95rem;margin-top:14px">獲取端強勁成長（月新客 717 → 7,000+）；但留存幾近於零 → 成長完全靠「拉新」，一旦獲取放緩即見頂。</p>
+        <p class="lede" style="font-size:.95rem;margin-top:14px">各月新客人數不同。比較回購情形時，應看同一批新客在後續月份的回購比例。</p>
       </div>
     </div>
   </section>
@@ -341,13 +341,18 @@ def main() -> None:
   </section>
 
   <section id="drv" class="blk reveal">
-    <div class="sec-head"><span class="sec-no">04</span><h2>複購的真正槓桿：首單品類</h2></div>
-    <p class="lede">各品類 180 天複購率（基準 {base*100:.1f}%）。<span style="color:var(--accent)">紅＝高於基準</span>、<span style="color:var(--accent-2)">綠＝低於</span>。家用／可補貨遠勝一次性嗜好。</p>
+    <div class="sec-head"><span class="sec-no">04</span><h2>不同首購品類的 180 天複購率</h2></div>
+    <p class="lede">以首單第一件商品歸類。{len(mf):,} 名客戶中，{int(mf["repurchase_180d"].sum()):,} 人在首購後 180 天內再次購買，整體複購率為 {base:.2%}。下圖從至少有 400 名首購客戶的 {len(cat)} 個品類中，列出複購率最高與最低的各 6 類。紅色代表達到或高於整體比率，綠色代表低於整體比率。</p>
     {cbars}
+    <div class="aside">
+      <span class="tag">首單配送與顧客評分</span>
+      <p>首單是否準時送達與 180 天內是否複購的關聯未達統計顯著（卡方檢定，p = 0.16）。複購與未複購兩組的首單評分分布差異也未達統計顯著（Mann–Whitney U 檢定，p = 0.25）。</p>
+      <p>這兩項結果仍不能排除關聯。若要評估改善配送能否提高複購率，還需要能辨識因果效果的研究設計。</p>
+    </div>
   </section>
 
   <section id="mdl" class="blk reveal">
-    <div class="sec-head"><span class="sec-no">05</span><h2>高潛力客戶挖掘 — 誠實版</h2></div>
+    <div class="sec-head"><span class="sec-no">05</span><h2>複購名單的排序表現</h2></div>
     <div class="split">
       <div>
         <p class="lede">把複購當「在 3% 稀有正樣本中撈高潛力少數」的排序問題。下圖：依模型分數由高到低鎖定客戶，可捕獲多少複購者。</p>
@@ -362,9 +367,9 @@ def main() -> None:
       </div>
     </div>
     <div class="aside">
-      <span class="tag">誠實評估 · The Honest Read</span>
-      <p>模型絕對值偏弱，這<b>不是執行失誤、而是資料的天花板</b>：僅憑首單交易資料，複購本質接近不可預測。LogReg 與 XGBoost 同落此線 → 模型非瓶頸，資料才是。</p>
-      <p>我<b>沒有</b>用聚合 RFM 衝一個漂亮但洩漏的分數。經一次獨立的程式碼審查確認 pipeline <b>substantially leak-safe</b>，指標未受污染；標籤的 delivered-censoring 為保守偏誤，已揭露不掩蓋。</p>
+      <span class="tag">模型適用範圍</span>
+      <p>模型前 10% 的客戶涵蓋約 18% 的複購者。這是歷史樣本的排序結果，無法據此推估寄送優惠後會增加多少訂單。</p>
+      <p>模型排除了跨訂單彙總的 RFM，但使用了首單配送天數及評分，這些資訊在下單時尚未取得。實際應用前須固定選人時點，只使用當時可得的資料，並以此後的複購重新驗證。分析僅計入已送達訂單，觀察期末的複購可能被低估。</p>
     </div>
   </section>
 
@@ -389,7 +394,7 @@ def main() -> None:
 
     out = config.ROOT / "index.html"  # 唯一 HTML 交付（GitHub Pages 根連結）
     out.write_text(html, encoding="utf-8")
-    print(f"客戶 {n:,}｜複購率 {repeat*100:.1f}%｜高價值 {champ_pct*100:.0f}% 客戶佔 {champ_share*100:.0f}% 營收"
+    print(f"客戶 {n:,}｜複購率 {repeat*100:.1f}%｜高價值 {champ_pct*100:.1f}% 客戶佔 {champ_share*100:.0f}% 營收"
           f"｜cohort 最高留存(月1-6) {maxret:.2f}%")
     print(f"wrote {out}")
 
