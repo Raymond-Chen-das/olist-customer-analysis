@@ -1,7 +1,7 @@
 """階段三-四 / 模塊四：複購傾向（高潛力客戶挖掘）。
 
 把複購當成「在 96k 人中撈出 ~3% 高潛力少數」的排序問題：
-  - 特徵 = 首單品類 + 客戶州 + first_order_value + 首單體驗（皆首單當下已知，無洩漏）
+  - 特徵 = 首單品類 + 客戶州 + first_order_value + 首單體驗（含事後資訊，僅限回溯排序）
   - 模型 = LogisticRegression(class_weight='balanced')（可解釋）
   - 評估 = PR-AUC / ROC-AUC / top-decile lift & 捕獲率（非 Accuracy）
   - 解釋 = 係數 → 勝算比；最後 refit 全資料、輸出 customer_scores 排序名單
@@ -47,7 +47,7 @@ def build_pipeline() -> Pipeline:
         ("num", Pipeline([("imp", SimpleImputer(strategy="median")),
                           ("sc", StandardScaler())]), NUM),
         ("bin", SimpleImputer(strategy="most_frequent"), BIN),
-        # min_frequency 自動合併稀疏類別；fit 只在 train，無洩漏
+        # min_frequency 自動合併稀疏類別；僅在訓練集估計類別，不處理特徵取得時間
         ("cat", OneHotEncoder(min_frequency=200, handle_unknown="ignore"), CAT),
     ])
     return Pipeline([("pre", pre),

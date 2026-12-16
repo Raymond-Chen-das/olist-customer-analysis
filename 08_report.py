@@ -1,7 +1,6 @@
 """模塊五 / 階段五：成果報告（editorial data dashboard）。
 
-從 DB 取真實數字，產出單頁互動感儀表板 reports/final_report.html（+ 根目錄 index.html
-供 GitHub Pages 直接連結）。包含：KPI 帶、cohort 留存熱圖、獲取成長 sparkbar、
+從 DB 取數字，產出根目錄 index.html 供 GitHub Pages 直接連結。包含 KPI、cohort 留存熱圖、
 營收集中度、SVG gains 曲線、客群表、品類比較。細部互動圖見 outputs/*.html。
 
 Run:  ./.venv/Scripts/python.exe 08_report.py
@@ -104,8 +103,8 @@ h2{font-size:clamp(1.6rem,3.3vw,2.5rem);font-weight:600;letter-spacing:-.01em;li
 
 /* cohort heatmap */
 .split{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:start}
-@media(max-width:820px){.split{grid-template-columns:1fr;gap:30px}}
-.heat{overflow-x:auto}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr);gap:30px}.split>*{min-width:0}}
+.heat{overflow-x:auto;max-width:100%}
 .heat-grid{display:grid;gap:3px;min-width:430px}
 .heat-h{font-family:"IBM Plex Mono",monospace;font-size:.64rem;color:var(--ink-soft);text-align:center;padding-bottom:4px}
 .heat-row-label{font-family:"IBM Plex Mono",monospace;font-size:.66rem;color:var(--ink-soft);display:flex;align-items:center}
@@ -336,8 +335,8 @@ def main() -> None:
       <div>{sbars}</div>
       <div><div class="subcap">▸ 營收集中度（少數高價值客戶撐起多數營收）</div>{conc_html}</div>
     </div>
-    <table class="tbl"><thead><tr><th>客群</th><th>人數</th><th>平均金額 BRL</th><th>平均 Recency 天</th><th>建議動作</th></tr></thead>
-      <tbody>{trows}</tbody></table>
+    <div style="overflow-x:auto" tabindex="0" role="region" aria-label="客群表，可左右捲動"><table class="tbl" style="min-width:620px"><thead><tr><th>客群</th><th>人數</th><th>平均金額 BRL</th><th>平均 Recency 天</th><th>建議動作</th></tr></thead>
+      <tbody>{trows}</tbody></table></div>
   </section>
 
   <section id="drv" class="blk reveal">
@@ -369,7 +368,7 @@ def main() -> None:
     <div class="aside">
       <span class="tag">模型適用範圍</span>
       <p>模型前 10% 的客戶涵蓋約 18% 的複購者。這是歷史樣本的排序結果，無法據此推估寄送優惠後會增加多少訂單。</p>
-      <p>模型排除了跨訂單彙總的 RFM，但使用了首單配送天數及評分，這些資訊在下單時尚未取得。實際應用前須固定選人時點，只使用當時可得的資料，並以此後的複購重新驗證。分析僅計入已送達訂單，觀察期末的複購可能被低估。</p>
+      <p>模型採分層隨機切分（75%／25%，seed 42），用首單配送與評分資料做回溯排序。66,717 位客戶中有 1,976 位在 180 天內再下單。其中 920 位在首單送達前就再下單，998 位在首單最後一筆評價回覆前就再下單，兩組合計去重後為 1,001 位。實際應用前須固定選人時點，只使用當時可得的資料，並以此後的複購重新驗證。分析僅計入已送達訂單，觀察期末的複購可能被低估。</p>
     </div>
   </section>
 

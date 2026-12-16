@@ -71,7 +71,7 @@ SELECT
     CAST(julianday(:snapshot) - julianday(a.last_order_ts) AS INT)      AS recency_days,
     f.first_ts                                                          AS first_order_ts,
     a.last_order_ts,
-    -- 以下為「首單當下」特徵：模塊四(複購預測)只用這些 + 客戶屬性，避免洩漏
+    -- 首單回溯特徵。配送、準時及評分於下單後才取得，不能直接用於下單當下排序。
     ROUND(f.first_order_value, 2)                                        AS first_order_value,
     f.customer_state,
     f.first_review_score,
