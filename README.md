@@ -32,7 +32,7 @@
 ## 🧠 方法與工程亮點
 - **真・SQL 分析**：純 SQL 的 `NTILE` RFM 評分、window function、cohort 留存表（不是用 pandas 補算）。
 - **選人時點**：模型排除跨訂單彙總的 RFM，但使用首單配送天數、準時與否及評分。這些資料在下單時尚未取得。實際應用前須固定選人時點，僅取當時已知資料，重新驗證後續複購。
-- **誠實評估**：面對 3% 不平衡，用 PR-AUC / lift / top-decile 而非 Accuracy；壓力測試（5 種子 × 時間切分 × 移除特徵）驗證結論穩健。
+- **回溯敏感度分析**　以相同 16,680 位晚期客戶測試，原模型 ROC-AUC 為 0.574。移除評分、配送天數與準時旗標後為 0.575。再要求訓練客戶的 180 天觀察窗在測試前結束，訓練人數從 50,037 降至 18,694，ROC-AUC 為 0.561，前十分位 lift 為 1.39 倍。樣本仍限事後已送達訂單。 詳見[壓力測試](docs/evaluation-report.md)。
 - **可重現**：固定隨機種子、鎖定套件版本、由 raw CSV 確定性重建（`00`→`08` 一鍵跑通）。
 
 ## 🛠 技術棧
@@ -47,7 +47,7 @@
 | EDA | `03_eda.py` | 分布、相關、3 個假設檢定 | `outputs/eda_report.html` |
 | 分群 | `04_rfm.py` | RFM 評分箱 + K-means 對照 | `outputs/rfm_segments.html` |
 | 複購建模 | `05_propensity.py` | LogReg（已送達訂單，回溯排序） | `outputs/propensity.html` |
-| 模型對照 | `06_xgb_shap.py` | XGBoost + SHAP 驅動因子 | `outputs/xgb_shap.html` |
+| 模型對照 | `06_xgb_shap.py` | XGBoost + SHAP 模型歸因 | `outputs/xgb_shap.html` |
 | 壓力測試 | `07_stress_test.py` | 種子 / 時間 / 移除特徵敏感度 | `docs/evaluation-report.md` |
 | 成果報告 | `08_report.py` | 整合成單頁互動儀表板 | `index.html` |
 

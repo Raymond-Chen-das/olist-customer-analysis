@@ -297,7 +297,7 @@ def main() -> None:
     <div class="stat"><div class="num">97%</div><div class="cap">客戶只買一次<br>單次交易為主</div></div>
     <div class="stat"><div class="num">{repeat*100:.1f}%</div><div class="cap">全期複購率<br>全體已收貨客戶</div></div>
     <div class="stat"><div class="num">{champ_share*100:.0f}%</div><div class="cap">營收來自高價值客群<br>占客戶 {champ_pct*100:.1f}%</div></div>
-    <div class="stat"><div class="num">1.8×</div><div class="cap">高潛力名單<br>top-decile lift</div></div>
+    <div class="stat"><div class="num">1.8×</div><div class="cap">隨機切分回溯<br>top-decile lift</div></div>
   </section>
 
   <section id="find" class="blk reveal">
@@ -330,7 +330,7 @@ def main() -> None:
 
   <section id="seg" class="blk reveal">
     <div class="sec-head"><span class="sec-no">03</span><h2>客群分群與營收集中度</h2></div>
-    <p class="lede">SQL <span class="mono">NTILE</span> 評分箱分六群，K-means(k=3) 獨立驗證同一結構（Champions 99% 落同群）。</p>
+    <p class="lede">SQL <span class="mono">NTILE</span> 評分箱分六群，K-means(k=3) 使用同一批資料對照分群（Champions 99% 落同群）。</p>
     <div class="split">
       <div>{sbars}</div>
       <div><div class="subcap">▸ 營收集中度（少數高價值客戶撐起多數營收）</div>{conc_html}</div>
@@ -359,7 +359,7 @@ def main() -> None:
       </div>
       <div>
         <div class="model-grid" style="grid-template-columns:1fr">
-          <div class="mcard"><div class="mv">0.59</div><div class="ml">ROC-AUC（5 種子穩健 ±.008）</div></div>
+          <div class="mcard"><div class="mv">0.59</div><div class="ml">ROC-AUC（5 種子平均 ±.008）</div></div>
           <div class="mcard"><div class="mv">1.8×</div><div class="ml">Top-decile lift（前 10% 捕獲 ~18% 複購者）</div></div>
           <div class="mcard"><div class="mv">2.06×</div><div class="ml">PR-AUC vs baseline（XGBoost 對照）</div></div>
         </div>
@@ -369,6 +369,7 @@ def main() -> None:
       <span class="tag">模型適用範圍</span>
       <p>模型前 10% 的客戶涵蓋約 18% 的複購者。這是歷史樣本的排序結果，無法據此推估寄送優惠後會增加多少訂單。</p>
       <p>模型採分層隨機切分（75%／25%，seed 42），用首單配送與評分資料做回溯排序。66,717 位客戶中有 1,976 位在 180 天內再下單。其中 920 位在首單送達前就再下單，998 位在首單最後一筆評價回覆前就再下單，兩組合計去重後為 1,001 位。實際應用前須固定選人時點，只使用當時可得的資料，並以此後的複購重新驗證。分析僅計入已送達訂單，觀察期末的複購可能被低估。</p>
+      <p>以相同 16,680 位晚期客戶測試，原模型 ROC-AUC 為 0.574。移除評分、配送天數與準時旗標後為 0.575。再要求訓練客戶的 180 天觀察窗在測試前結束，訓練人數從 50,037 降至 18,694，ROC-AUC 為 0.561，前十分位 lift 為 1.39 倍。樣本仍限事後已送達訂單。</p>
     </div>
   </section>
 

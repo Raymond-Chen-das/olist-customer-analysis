@@ -96,7 +96,7 @@ def main() -> None:
     imp = pd.Series(coef, index=[n.split("__")[-1] for n in names]).sort_values()
     top = pd.concat([imp.tail(8), imp.head(6)]).sort_values()
     odds = np.exp(top)
-    print("\n[勝算比] 推升/壓低複購機率的特徵 (OR):")
+    print("\n[勝算比] 與模型評分相關的特徵 (OR):")
     for name, o in odds.sort_values(ascending=False).items():
         print(f"  {name:32s} OR={o:.2f}")
 
@@ -125,7 +125,7 @@ def main() -> None:
     fig_c = go.Figure(go.Bar(x=odds.values, y=odds.index, orientation="h"))
     fig_c.add_vline(x=1.0, line_dash="dash")
     fig_c.update_layout(xaxis_title="勝算比 (OR)", yaxis_title="特徵")
-    blocks.append(("複購驅動因子（勝算比，>1 推升）", fig_c))
+    blocks.append(("模型條件勝算比（描述關聯）", fig_c))
     save_report(blocks, config.OUTPUTS_DIR / "propensity.html",
                 "Olist 複購傾向 — 高潛力客戶挖掘")
 

@@ -22,9 +22,8 @@ SNAPSHOT_DATE = datetime(2018, 10, 17)
 # Module 4 (repurchase propensity / high-potential-customer mining):
 # label = the customer placed a 2nd order within this window after their 1st order.
 REPURCHASE_WINDOW_DAYS = 180
-# Only customers whose FIRST order is on/before this cutoff have a full
-# observable window -> prevents look-ahead leakage. Later first-orders are
-# censored and excluded from the modelling set.
+# A purchase-date cutoff reduces right censoring. Delivery status, later
+# reviews and label visibility still require separate timing checks.
 MODEL_FIRST_ORDER_CUTOFF = SNAPSHOT_DATE - timedelta(days=REPURCHASE_WINDOW_DAYS)  # 2018-04-20
 
 # --- Reproducibility ---
